@@ -3,6 +3,8 @@ package com.abig.Cartify.controller;
 import com.abig.Cartify.dto.common.PagedResponse;
 import com.abig.Cartify.dto.product.CreateProductRequest;
 import com.abig.Cartify.dto.product.ProductResponse;
+import com.abig.Cartify.dto.product.UpdateProductRequest;
+import com.abig.Cartify.exception.ProductNotFoundException;
 import com.abig.Cartify.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,4 +38,21 @@ public class ProductController {
     public ProductResponse createProduct(@Valid @RequestBody CreateProductRequest request){
         return productService.createProduct(request);
     }
+
+    @GetMapping("/{productId}")
+    public ProductResponse getProduct(@PathVariable("productId") int productId) throws ProductNotFoundException {
+        return this.productService.getProduct(productId);
+    }
+
+    @PatchMapping("{productId}")
+    public ProductResponse patchProduct(@PathVariable("productId") int productId, @RequestBody  UpdateProductRequest product) throws ProductNotFoundException {
+        return this.productService.patchProduct(productId, product);
+    }
+
+    @DeleteMapping("/{productId}")
+    public void deleteProduct(@PathVariable("productId") int productId) throws ProductNotFoundException {
+        ProductResponse ps = this.productService.getProduct(productId);
+        this.productService.deleteProduct(productId);
+    }
+
 }
