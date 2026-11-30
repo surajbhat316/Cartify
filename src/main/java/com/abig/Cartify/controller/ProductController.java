@@ -28,10 +28,11 @@ public class ProductController {
 
     @GetMapping
     public PagedResponse<ProductResponse> getAllProducts(
+            @RequestParam String search,
             @PageableDefault(page = 0, size = 10, sort = "productId", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
-        return this.productService.getAllProducts(pageable);
+        return this.productService.getAllProducts(search,pageable);
     }
 
     @PostMapping
@@ -45,7 +46,7 @@ public class ProductController {
     }
 
     @PatchMapping("{productId}")
-    public ProductResponse patchProduct(@PathVariable("productId") int productId, @RequestBody  UpdateProductRequest product) throws ProductNotFoundException {
+    public ProductResponse patchProduct(@PathVariable("productId") int productId, @Valid @RequestBody  UpdateProductRequest product) throws ProductNotFoundException {
         return this.productService.patchProduct(productId, product);
     }
 
