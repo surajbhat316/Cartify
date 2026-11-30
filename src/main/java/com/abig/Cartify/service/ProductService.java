@@ -23,9 +23,18 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public PagedResponse<ProductResponse> getAllProducts(Pageable pageable) {
-        Page<ProductResponse> response = this.productRepository.findAll(pageable)
-                .map(ProductResponse::from);
+    public PagedResponse<ProductResponse> getAllProducts(String search, Pageable pageable) {
+        Page<ProductResponse> response = null;
+
+        if(search != null && !search.isBlank()){
+            String trimmed = search.trim();
+            Page<Product> pagedProduct = this.productRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(search, search, pageable);
+            response = pagedProduct.map(ProductResponse::from);
+        }
+        else{
+            response = this.productRepository.findAll(pageable)
+                    .map(ProductResponse::from);
+        }
         return PagedResponse.from(response);
     }
 
@@ -41,7 +50,7 @@ public class ProductService {
         return ProductResponse.from(product);
     }
 
-    public ProductResponse patchProduct(int productId, UpdateProductRequest product) throws ProductNotFoundException {
+    public ProductResponse patchProduct(int productId, @Valid UpdateProductRequest product) throws ProductNotFoundException {
         Product p = this.productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException("Product with " + productId + " not found"));
         if(product.name() != null){
             p.setName(product.name());
@@ -58,7 +67,7 @@ public class ProductService {
         if(product.quantity() != null){
             p.setQuantity(product.quantity());
         }
-        
+
         this.productRepository.save(p);
         return ProductResponse.from(p);
     }
