@@ -28,7 +28,7 @@ public class ProductController {
 
     @GetMapping
     public PagedResponse<ProductResponse> getAllProducts(
-            @RequestParam String search,
+            @RequestParam(required = false) String search,
             @PageableDefault(page = 0, size = 10, sort = "productId", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
